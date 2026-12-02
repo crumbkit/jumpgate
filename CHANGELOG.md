@@ -4,6 +4,21 @@ This file records the changes to jumpgate that a workspace may need to act on.
 
 ## Unreleased
 
+### Retired
+
+- jumpgate is retired, and this is its last changelog entry. No further
+  release will be cut, so the release workflow is removed. The code stays
+  so that its history stays readable.
+- `mxv needs` reads and checks the `[needs.*]` and `[provides.*]` tables
+  of `mxv.toml`, and the multiverse library owns their schema and parser.
+  `board service-map publish` and `board service-map list` give the view
+  of needs and provides across repositories.
+- jumpgate's matcher, its target and binding records, `jumpgate resolve`,
+  `jumpgate check` and the `jumpgate/plan/v1alpha1` plan have no
+  successor.
+- The agent skill that `jumpgate skills install` writes now says that
+  jumpgate is retired and names the commands that replace it.
+
 ### Fixed
 
 - The summary line of `jumpgate resolve --out <file>` counts the needs bound
