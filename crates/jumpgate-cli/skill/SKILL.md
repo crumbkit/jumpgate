@@ -1,6 +1,6 @@
 ---
 name: jumpgate
-description: jumpgate is retired and gets no further release. Use `mxv needs` to read and check an app's needs and provides tables, and `board service-map publish` and `board service-map list` for the cross-repository view of needs and provides.
+description: jumpgate is retired and gets no further release. Use `mxv needs` (mxv 0.10.0 or later) to read and check an app's needs and provides tables, and Board's `service-map` plugin, which ships in the first Board release after 0.1.9, for the cross-repository view of needs and provides.
 ---
 
 # jumpgate is retired
@@ -11,17 +11,23 @@ stays readable.
 
 ## What replaces it
 
-- `mxv needs --repo <dir>...` reads the `[needs.*]` and `[provides.*]`
-  tables of each checkout's `mxv.toml` and reports each table the parser
-  refused, with its code, file and line. `mxv up` checks the same tables
-  when it resolves a workspace, and refuses a required need whose
-  repository has no checkout. The multiverse library owns the schema and
-  the one parser of those tables.
+- `mxv needs --repo <dir>...`, in mxv 0.10.0 or later, reads the
+  `[needs.*]` and `[provides.*]` tables of each checkout's `mxv.toml` and
+  reports each table the parser refused, with its code, file and line.
+  When `mxv up` resolves a workspace, it refuses a required need bind of a
+  starmap file whose repository has no checkout, with
+  `mxv::manifest::provided_unknown`. The multiverse library owns the schema
+  and the one parser of those tables.
+- Board's built-in `service-map` plugin gives the view across
+  repositories. It ships in the first Board release after 0.1.9; Board
+  0.1.9 and earlier do not have it. A board enables it once with
+  `board plugin enable service-map`.
 - `board service-map publish --repo <dir>`, or `--mounted` for every
   repository the board mounts, writes each checkout's needs and provides as
-  records in the board.
+  records in the board. It runs `mxv needs`, so it needs mxv 0.10.0 or
+  later on `PATH`.
 - `board service-map list` prints each need with its status and each
-  provide that no need names, which gives the view across repositories.
+  provide that no need names.
 
 ## What has no successor
 

@@ -9,15 +9,24 @@ This file records the changes to jumpgate that a workspace may need to act on.
 - jumpgate is retired, and this is its last changelog entry. No further
   release will be cut, so the release workflow is removed. The code stays
   so that its history stays readable.
-- `mxv needs` reads and checks the `[needs.*]` and `[provides.*]` tables
-  of `mxv.toml`, and the multiverse library owns their schema and parser.
-  `board service-map publish` and `board service-map list` give the view
-  of needs and provides across repositories.
+- `mxv needs`, in mxv 0.10.0 or later, reads and checks the `[needs.*]`
+  and `[provides.*]` tables of `mxv.toml`, and the multiverse library owns
+  their schema and parser.
+- Board's built-in `service-map` plugin gives the view of needs and
+  provides across repositories. It ships in the first Board release after
+  0.1.9, and a board enables it once with
+  `board plugin enable service-map`. `board service-map publish` needs mxv
+  0.10.0 or later on `PATH`; `board service-map list` runs nothing else.
 - jumpgate's matcher, its target and binding records, `jumpgate resolve`,
   `jumpgate check` and the `jumpgate/plan/v1alpha1` plan have no
   successor.
 - The agent skill that `jumpgate skills install` writes now says that
-  jumpgate is retired and names the commands that replace it.
+  jumpgate is retired and names the commands that replace it. No release
+  carries this skill, so a copy installed by jumpgate 0.1.0 keeps telling
+  agents to run `jumpgate needs`, `resolve` and `check`. To remove it,
+  delete the `jumpgate` folder from each agent skills directory that holds
+  one: `~/.claude/skills/jumpgate`, `~/.agents/skills/jumpgate` and
+  `$CODEX_HOME/skills/jumpgate`, where `CODEX_HOME` defaults to `~/.codex`.
 
 ### Fixed
 
