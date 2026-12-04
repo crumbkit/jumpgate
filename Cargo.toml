@@ -65,7 +65,7 @@ crumbkit-test = "0.6.0"
 # Schemas, so a value the parser refuses and the schema accepts fails a
 # test. Only tests use it. Without default features it fetches no remote
 # schema and brings in no TLS stack.
-jsonschema = { version = "0.61.2", default-features = false }
+jsonschema = { version = "0.63.2", default-features = false }
 
 # tempfile gives each command test a directory of its own, removed when the
 # test ends. Only tests use it.
