@@ -2577,6 +2577,10 @@ const SOCKETS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/socke
 
 /// Copies the socket fixture `app` into a git checkout under `root` whose
 /// remote is `crumbkit/<app>`, and returns the checkout's directory.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the test copies the fixture file into its own temporary directory"
+)]
 fn socket_checkout(root: &Path, app: &str) -> PathBuf {
     let dir = root.join(app);
     std::fs::create_dir_all(&dir).unwrap();

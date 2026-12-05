@@ -43,6 +43,9 @@ serde_json = { workspace = true }
 [dev-dependencies]
 crumbkit-test = { workspace = true }
 tempfile = { workspace = true }
+# tests/standards.rs reads standards.toml, the adoption maps and their
+# indexes. The library already brings toml into the graph.
+toml = { workspace = true, features = ["std", "parse", "serde"] }
 
 [lints]
 workspace = true

@@ -2,7 +2,9 @@
 
 jumpgate is a Cargo workspace with a library, `crates/jumpgate`, which runs
 no process, and the `jumpgate` command, `crates/jumpgate-cli`. The rules are
-the Rust standards that [rust-standards.toml](rust-standards.toml) adopts.
+the Rust standards that [rust-standards.toml](rust-standards.toml) adopts
+and crumbkit's, which [crumbkit-standards.toml](crumbkit-standards.toml)
+adopts.
 A change is ready when every step of the `lane` job in
 [.github/workflows/ci.yml](.github/workflows/ci.yml) passes locally.
 

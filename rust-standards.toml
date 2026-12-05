@@ -20,14 +20,23 @@ standards = { version = "draft", commit = "4a720d8f10b55cde818a4d2c5f469bed22c51
 # crates/jumpgate-cli/src/checkout.rs.
 profiles = ["base", "library", "cli", "child-process"]
 
+[[binding]]
+rule = "BASE-58"
+owners = ["rust-toolchain.toml"]
+checks = [
+  "`trew report`'s judgement of the pin that standards/rust-standards.toml declares, in the `compliance` job in .github/workflows/ci.yml, which runs on every run of ci.yml on main except pull requests",
+  "review of the `rustup toolchain install` steps in .github/workflows/ci.yml",
+]
+note = "rust-toolchain.toml's `channel` names an exact Rust release. Every job in ci.yml that builds or runs cargo runs `rustup toolchain install`, which installs the release it names. Dependabot proposes each new release."
+
 [[decision]]
 id = "lanes"
 requirement = """
-- Lane: `lane` in .github/workflows/ci.yml, on each pull request and each push to main. It runs every step of the pull-request lane in the standards' order: format, workflows, deny, shear, clippy, tests, doctests, rustdoc and features. Its budget is ten minutes, the job's timeout.
-- Lane: `advisories` in .github/workflows/ci.yml, daily at 06:43 UTC and on demand (BASE-29). Nothing waits for it.
-- The repository has no remote yet, so no lane runs and no branch protection names a required check. The change that creates the remote records the required checks here.
+- Lane: `lane` in .github/workflows/ci.yml, on each pull request, each push to main, each run started by hand and the daily schedule at 06:43 UTC, so the scheduled run judges the crumbkit rules that scripts/compliance-results.sh maps onto its result. It runs every step of the pull-request lane in the standards' order: format, workflows, deny, shear, clippy, tests, doctests, rustdoc and features. It then installs cargo-crumbkit and runs `cargo crumbkit tool-skill check --bin jumpgate`, crumbkit's KIT-SKILL-1 check. Its budget is ten minutes, the job's timeout.
+- Lane: `advisories` in .github/workflows/ci.yml, daily at 06:43 UTC, on each push to main and on demand (BASE-29). Nothing waits for it.
+- Lane: `compliance` in .github/workflows/ci.yml, on each push to main, each run started by hand on main and the daily schedule at 06:43 UTC, so the newest finished run of ci.yml on main holds a report. It calls crumbkit/trew's reusable compliance.yml at the v0.2.0 commit, 0a812e558920213f93bbbf21a1cfdac56d73bdbe, which runs `trew validate` and `trew report` over standards.toml and uploads the report as the artifact `compliance`. `trew report` judges the language-version pin that standards/rust-standards.toml declares, and the crumbkit rules of the artifact `compliance-results`, which the `results` job writes from the `lane` job's result with scripts/compliance-results.sh. Nothing waits for it.
 """
-purpose = "The pull-request lane stays within ten minutes on a small workspace. A daily advisory run catches an advisory published against a dependency already on main, and finding it after merge is safe because the advisory concerns code that is already on main."
+purpose = "The pull-request lane stays within ten minutes on a small workspace. A daily advisory run catches an advisory published against a dependency already on main, and finding it after merge is safe because the advisory concerns code that is already on main. The compliance run publishes main's report for the compliance page and checks nothing a pull request needs; when it fails after merge, the page marks jumpgate's column no_report until a later run on main uploads a valid report."
 realizations = [".github/workflows/ci.yml"]
 
 [[decision]]

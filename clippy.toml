@@ -1,5 +1,8 @@
 # The union of the clippy.toml fragments of the base and child-process
-# profiles of the Rust standards (the cli profile has no fragment). Each
+# profiles of the Rust standards (the cli profile has no fragment) and the
+# crumbkit-durable profile of crumbkit's standard. PROC-1's entries cover
+# the entries of the crumbkit-process profile (KIT-PROC-1), and also refuse
+# std::process::Command::new outside the process owners. Each
 # effect belongs to one owning module, which suppresses the lint with
 # #[expect] and a reason (BASE-5). crates/jumpgate/src/store/directory.rs
 # owns the library's file access, crates/jumpgate-cli/src/checkout.rs owns
@@ -47,6 +50,15 @@ disallowed-methods = [
     { path = "tokio::fs::File::open", reason = "open files through the file system owner", allow-invalid = true },
     { path = "tokio::fs::File::create", reason = "create files through the file system owner", allow-invalid = true },
     { path = "tokio::fs::OpenOptions::new", reason = "open files through the file system owner", allow-invalid = true },
+    # KIT-DUR-1
+    { path = "std::fs::rename", reason = "replace a file through crumbkit_durable::write_atomically" },
+    { path = "std::fs::copy", reason = "replace a file through crumbkit_durable::write_atomically" },
+    { path = "std::fs::hard_link", reason = "write a file through crumbkit_durable::write_atomically" },
+    # KIT-DUR-2
+    { path = "std::fs::File::lock", reason = "lock through crumbkit_durable::PathLock" },
+    { path = "std::fs::File::try_lock", reason = "lock through crumbkit_durable::PathLock" },
+    { path = "std::fs::File::lock_shared", reason = "lock through crumbkit_durable::PathLock" },
+    { path = "std::fs::File::try_lock_shared", reason = "lock through crumbkit_durable::PathLock" },
     # BASE-5: the network
     { path = "std::net::TcpStream::connect", reason = "connect through the network owner" },
     { path = "std::net::TcpStream::connect_timeout", reason = "connect through the network owner" },
