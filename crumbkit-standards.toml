@@ -1,0 +1,90 @@
+# jumpgate's adoption map of crumbkit's standard (docs/standards/adoption.md
+# of https://github.com/crumbkit/crumbkit). `standards` names the crumbkit
+# version that jumpgate's packages name and that version's release tag
+# commit, which is also the commit of the committed index,
+# standards/crumbkit.toml. Taking a new crumbkit release moves Cargo.toml,
+# Cargo.lock, this table and the index together.
+
+schema = "crumbkit/adoption/v1"
+standards = { version = "0.6.5", commit = "345875840f1149c9655afd554b6c69e1a499e551" }
+
+# crates/jumpgate/Cargo.toml names crumbkit-durable, and
+# crates/jumpgate-cli/Cargo.toml names crumbkit, crumbkit-process and
+# crumbkit-skills, and crumbkit-test as a dev-dependency, which the crumbkit
+# profile covers (KIT-7).
+profiles = ["crumbkit", "crumbkit-durable", "crumbkit-process", "crumbkit-skills"]
+
+# One binding for each rule of the adopted profiles, so `trew report` lists
+# each rule with where jumpgate meets it. CI's `lane` job judges every rule
+# but KIT-1 and KIT-3 through scripts/compliance-results.sh, and a review in
+# standards.toml judges those two. jumpgate's convention suite skips no
+# crumbkit-test check, so the map records no exception.
+
+[[binding]]
+rule = "KIT-1"
+owners = ["crates/jumpgate-cli/src/lib.rs", "crates/jumpgate-cli/src/cli.rs"]
+checks = [
+  "check_mounts, through crumbkit_test::conventions! in crates/jumpgate-cli/tests/conventions.rs",
+  "`jumpgate commands list --json --full --all --no-input`, `jumpgate schemas list --json --full --all --no-input` and `jumpgate schemas show --json --no-input -- <id>...` exit with 0, and `flightdeck open jumpgate` loads jumpgate",
+]
+note = "lib.rs mounts crumbkit's commands list, schemas list and schemas show with crumbkit's argument types and documents, and `jumpgate --version`, which flightdeck runs first, prints the version."
+
+[[binding]]
+rule = "KIT-2"
+owners = ["crates/jumpgate-cli/src/lib.rs", "crates/jumpgate-cli/src/main.rs"]
+checks = ["check_help, check_document_ids and check_listings, through crumbkit_test::conventions! in crates/jumpgate-cli/tests/conventions.rs"]
+note = "`jumpgate_cli::run` parses with crumbkit::parse_from and prints every command's result through crumbkit::finish or crumbkit_skills::run, which calls it. No command hands the terminal to another program."
+
+[[binding]]
+rule = "KIT-3"
+owners = ["crates/jumpgate-cli/src/codes.rs", "crates/jumpgate-cli/src/needs.rs", "crates/jumpgate-cli/src/resolve.rs", "crates/jumpgate-cli/src/check.rs"]
+checks = ["check_recoveries and check_twins, through crumbkit_test::conventions! in crates/jumpgate-cli/tests/conventions.rs, and review of each new code's area"]
+note = "NeedsFailure, ResolveFailure and CheckFailure implement crumbkit's Failure, each code is a constant in codes.rs, and each code's area is a noun from jumpgate's domain: check, declaration, need, record, repo, store or target."
+
+[[binding]]
+rule = "KIT-4"
+owners = ["crates/jumpgate-cli/tests/golden/schemas"]
+checks = ["check_schema_goldens, through crumbkit_test::conventions! in crates/jumpgate-cli/tests/conventions.rs"]
+note = "Each document's schema is pinned in a golden file under crates/jumpgate-cli/tests/golden/schemas."
+
+[[binding]]
+rule = "KIT-5"
+owners = ["crates/jumpgate-cli/src/cli.rs"]
+checks = ["check_help, check_effects and check_examples, through crumbkit_test::conventions! in crates/jumpgate-cli/tests/conventions.rs"]
+note = "jumpgate's Help gives every visible leaf an example, its effects and its document. The examples that read checkouts or a board are opt-outs with a reason in tests/conventions.rs."
+
+[[binding]]
+rule = "KIT-6"
+owners = ["crates/jumpgate-cli/tests/conventions.rs"]
+checks = ["crumbkit_test::conventions! runs every crumbkit-test check, and check_opt_outs pins the opt-outs in crates/jumpgate-cli/tests/golden/opt-outs.txt"]
+note = "One Suite holds every check's inputs, and each opt-out is an Allow or an Unprovoked entry with a reason. The suite skips no check."
+
+[[binding]]
+rule = "KIT-7"
+owners = ["crumbkit-standards.toml", "crates/jumpgate/Cargo.toml", "crates/jumpgate-cli/Cargo.toml"]
+checks = ["crates/jumpgate-cli/tests/standards.rs compares `profiles` with the crumbkit crates with a profile that `cargo metadata --format-version 1 --no-deps` lists as normal or build dependencies, and requires a binding for each rule of the adopted profiles"]
+note = "profiles names crumbkit, crumbkit-durable, crumbkit-process and crumbkit-skills, the crumbkit crates with a profile that jumpgate's packages name."
+
+[[binding]]
+rule = "KIT-DUR-1"
+owners = ["crates/jumpgate/src/store/directory.rs"]
+checks = ["the KIT-DUR-1 entries of clippy.toml"]
+note = "The directory store writes each record and the plan file through crumbkit_durable::write_atomically. Tests that rename or copy a file carry #[expect] with a reason."
+
+[[binding]]
+rule = "KIT-DUR-2"
+owners = ["clippy.toml"]
+checks = ["the KIT-DUR-2 entries of clippy.toml"]
+note = "jumpgate takes no file lock, and the KIT-DUR-2 entries refuse a lock taken other than through crumbkit_durable::PathLock."
+
+[[binding]]
+rule = "KIT-PROC-1"
+owners = ["crates/jumpgate-cli/src/git.rs", "crates/jumpgate-cli/src/board.rs"]
+checks = ["the PROC-1 entries of clippy.toml, which cover the KIT-PROC-1 entries and also refuse std::process::Command::new outside the two owners"]
+note = "git.rs runs `git remote get-url origin` and board.rs runs `board query` and `board put --batch`, each through crumbkit_process::run with a deadline and bounded output."
+
+[[binding]]
+rule = "KIT-SKILL-1"
+owners = ["crates/jumpgate-cli/skill/SKILL.md"]
+checks = ["`cargo crumbkit tool-skill check --bin jumpgate`, the `skill check` step of the `lane` job in .github/workflows/ci.yml"]
+note = "Every command line in jumpgate's embedded skill parses against jumpgate's command tree."
