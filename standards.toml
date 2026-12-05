@@ -31,18 +31,18 @@ index = "standards/crumbkit.toml"
 # KIT-6, KIT-7, KIT-DUR-1, KIT-DUR-2, KIT-PROC-1 and KIT-SKILL-1, so CI's
 # `results` job gives each of them the `lane` job's result through
 # scripts/compliance-results.sh. No lane checks KIT-1 and KIT-3 in full, so
-# each has a review here: the review of the pull request that adopted
-# crumbkit 0.6.5's standard checked each against jumpgate's code. A row
+# each has a review here: the review of crumbkit/jumpgate#23, which adopted
+# crumbkit 0.6.5's standard, checked each against jumpgate's code. A row
 # turns stale after 90 days; nothing in jumpgate asks for a new review
 # sooner, so a change to one of these rules or to the code it binds needs
 # one by hand.
 
 [[review]]
 rule = "crumbkit/KIT-1"
-by = "the review report of the pull request that adopted crumbkit 0.6.5's standard"
+by = "the review report of crumbkit/jumpgate#23"
 on = 2026-12-05
 
 [[review]]
 rule = "crumbkit/KIT-3"
-by = "the review report of the pull request that adopted crumbkit 0.6.5's standard"
+by = "the review report of crumbkit/jumpgate#23"
 on = 2026-12-05
